@@ -1,0 +1,175 @@
+package java228;
+import java.util.ArrayList;
+import java.util.List;
+
+// Base class
+class Segment {
+    protected String startDate;
+    protected String endDate;
+
+    public Segment(String startDate, String endDate) {
+        this.startDate = startDate;
+        this.endDate = endDate;
+    }
+
+    public double estimateCost() {
+        return 0;
+    }
+
+    public String getDetails() {
+        return "Generic Segment";
+    }
+}
+
+// FlightSegment extends Segment
+class FlightSegment extends Segment {
+    private String flightNo;
+    private String origin;
+    private String destination;
+    private double fare;
+
+    public FlightSegment(String flightNo, String origin, String destination,
+                         String depart, String arrive, double fare) {
+        super(depart, arrive);
+        this.flightNo = flightNo;
+        this.origin = origin;
+        this.destination = destination;
+        this.fare = fare;
+    }
+
+    @Override
+    public double estimateCost() {
+        return fare;
+    }
+
+    @Override
+    public String getDetails() {
+        return "Flight " + flightNo + " from " + origin + " to " + destination +
+                " Fare: $" + fare;
+    }
+}
+
+// HotelBooking extends Segment
+class HotelBooking extends Segment {
+    private String hotelName;
+    private String city;
+    private double nightlyRate;
+
+    public HotelBooking(String hotelName, String city, String checkIn, String checkOut, double nightlyRate) {
+        super(checkIn, checkOut);
+        this.hotelName = hotelName;
+        this.city = city;
+        this.nightlyRate = nightlyRate;
+    }
+
+    @Override
+    public double estimateCost() {
+        int nights = calculateNights();
+        return nightlyRate * nights;
+    }
+
+    private int calculateNights() {
+        // For simplicity, assuming dates are in format "dd" and are in same month
+        int start = Integer.parseInt(startDate);
+        int end = Integer.parseInt(endDate);
+        return Math.max(1, end - start);
+    }
+
+    @Override
+    public String getDetails() {
+        return "Hotel " + hotelName + " in " + city +
+                " from " + startDate + " to " + endDate +
+                " Rate per night: $" + nightlyRate;
+    }
+}
+
+// Itinerary holds segments
+class Itinerary {
+    private String itind;
+    private String traveler;
+    private List<Segment> segments;
+    private double totalCost;
+    private String startDate;
+    private String endDate;
+
+    public Itinerary(String itind, String traveler) {
+        this.itind = itind;
+        this.traveler = traveler;
+        this.segments = new ArrayList<>();
+        this.totalCost = 0;
+    }
+
+    public void addSegment(Segment segment) {
+        segments.add(segment);
+        totalCost += segment.estimateCost();
+    }
+
+    public void removeSegment(Segment segment) {
+        if (segments.remove(segment)) {
+            totalCost -= segment.estimateCost();
+        }
+    }
+
+    public double estimateCost() {
+        double cost = 0;
+        for (Segment s : segments) {
+            cost += s.estimateCost();
+        }
+        totalCost = cost;
+        return cost;
+    }
+
+    public void printPlan() {
+        System.out.println("Itinerary for " + traveler + " (" + itind + "):");
+        for (Segment s : segments) {
+            System.out.println("- " + s.getDetails());
+        }
+        System.out.println("Total Cost: $" + estimateCost());
+    }
+}
+
+// TravelService for managing segments
+class TravelService {
+    public void searchFlight() {
+        System.out.println("Searching flights...");
+    }
+
+    public void addFlight(Itinerary itinerary, FlightSegment flight) {
+        itinerary.addSegment(flight);
+    }
+
+    public void addHotel(Itinerary itinerary, HotelBooking hotel) {
+        itinerary.addSegment(hotel);
+    }
+
+    public void optimizeCosts(Itinerary itinerary) {
+        System.out.println("Optimization not implemented yet.");
+    }
+
+    public void printPlan(Itinerary itinerary) {
+        itinerary.printPlan();
+    }
+}
+
+// Main class to test
+public class TravelAppMain {
+    public static void main(String[] args) {
+        Itinerary itinerary = new Itinerary("IT001", "John Doe");
+
+        FlightSegment flight1 = new FlightSegment("FL123", "NYC", "LA", "01", "01", 300);
+        HotelBooking hotel1 = new HotelBooking("Grand Hotel", "LA", "01", "04", 150);
+
+        TravelService service = new TravelService();
+
+        service.addFlight(itinerary, flight1);
+        service.addHotel(itinerary, hotel1);
+
+        service.printPlan(itinerary);
+
+        // Remove segment example
+        itinerary.removeSegment(flight1);
+        System.out.println("\nAfter removing flight:");
+        service.printPlan(itinerary);
+    }
+}
+
